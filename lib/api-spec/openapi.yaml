@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HeritageConnect API - Collaborative Family Tree Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: persons
+    description: Person management
+  - name: families
+    description: Family tree management
+  - name: relationships
+    description: Relationship management
+  - name: locations
+    description: Geographic location management
+  - name: events
+    description: Family events and timeline
+  - name: media
+    description: Photos, videos, documents, audio
+  - name: discovery
+    description: Relative discovery and matching
+  - name: search
+    description: Search operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,803 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ===================== PERSONS =====================
+  /persons:
+    get:
+      operationId: listPersons
+      tags: [persons]
+      summary: List persons for the authenticated user's trees
+      parameters:
+        - name: familyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: offset
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of persons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Person"
+    post:
+      operationId: createPerson
+      tags: [persons]
+      summary: Create a new person
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Person"
+
+  /persons/{id}:
+    get:
+      operationId: getPerson
+      tags: [persons]
+      summary: Get a person by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Person details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Person"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePerson
+      tags: [persons]
+      summary: Update a person
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Person"
+    delete:
+      operationId: deletePerson
+      tags: [persons]
+      summary: Delete a person
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /persons/{id}/ancestors:
+    get:
+      operationId: getPersonAncestors
+      tags: [persons]
+      summary: Get ancestors of a person
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of ancestors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonWithRelation"
+
+  /persons/{id}/descendants:
+    get:
+      operationId: getPersonDescendants
+      tags: [persons]
+      summary: Get descendants of a person
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of descendants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonWithRelation"
+
+  /persons/{id}/relatives:
+    get:
+      operationId: getRelatives
+      tags: [persons]
+      summary: Get all direct relatives of a person (siblings, spouses, children)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Relatives grouped by type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RelativesGroup"
+
+  /persons/{id}/tree:
+    get:
+      operationId: getPersonTreeData
+      tags: [persons]
+      summary: Get family tree nodes and edges for React Flow visualization
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tree data for visualization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreeData"
+
+  # ===================== FAMILIES =====================
+  /families:
+    get:
+      operationId: listFamilies
+      tags: [families]
+      summary: List families the user belongs to or created
+      responses:
+        "200":
+          description: List of families
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Family"
+    post:
+      operationId: createFamily
+      tags: [families]
+      summary: Create a new family tree
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FamilyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Family"
+
+  /families/search:
+    get:
+      operationId: searchFamilies
+      tags: [families]
+      summary: Search for existing families by name, surname, location
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: surname
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: village
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: country
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FamilySearchResult"
+
+  /families/{id}:
+    get:
+      operationId: getFamily
+      tags: [families]
+      summary: Get a family by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Family details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Family"
+    patch:
+      operationId: updateFamily
+      tags: [families]
+      summary: Update family details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FamilyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Family"
+
+  /families/{id}/join:
+    post:
+      operationId: joinFamily
+      tags: [families]
+      summary: Join an existing family tree
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinFamilyInput"
+      responses:
+        "200":
+          description: Joined successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyMember"
+
+  /families/{id}/members:
+    get:
+      operationId: getFamilyMembers
+      tags: [families]
+      summary: Get all members of a family
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FamilyMember"
+
+  /families/{id}/stats:
+    get:
+      operationId: getFamilyStats
+      tags: [families]
+      summary: Get statistics for a family tree
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Family statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyStats"
+
+  # ===================== RELATIONSHIPS =====================
+  /relationships:
+    get:
+      operationId: listRelationships
+      tags: [relationships]
+      summary: List relationships for a person or family
+      parameters:
+        - name: personId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: familyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Relationship"
+    post:
+      operationId: createRelationship
+      tags: [relationships]
+      summary: Create a relationship between two persons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RelationshipInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relationship"
+
+  /relationships/{id}:
+    delete:
+      operationId: deleteRelationship
+      tags: [relationships]
+      summary: Delete a relationship
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ===================== LOCATIONS =====================
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List all locations (villages, LGAs, states, countries, etc.)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: parentId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Location"
+    post:
+      operationId: createLocation
+      tags: [locations]
+      summary: Create a new location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  /locations/{id}:
+    get:
+      operationId: getLocation
+      tags: [locations]
+      summary: Get a location by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Location details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  # ===================== EVENTS =====================
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List events for a family or person
+      parameters:
+        - name: familyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: personId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create a family event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get an event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete an event
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ===================== MEDIA =====================
+  /media:
+    get:
+      operationId: listMedia
+      tags: [media]
+      summary: List media for a family or person
+      parameters:
+        - name: familyId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: personId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of media items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaItem"
+    post:
+      operationId: createMedia
+      tags: [media]
+      summary: Create a media record (after uploading to S3)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaItem"
+
+  /media/upload-url:
+    post:
+      operationId: getUploadUrl
+      tags: [media]
+      summary: Get a pre-signed S3 upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Pre-signed upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  /media/{id}:
+    get:
+      operationId: getMedia
+      tags: [media]
+      summary: Get a media item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Media item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaItem"
+    delete:
+      operationId: deleteMedia
+      tags: [media]
+      summary: Delete a media item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ===================== DISCOVERY =====================
+  /discovery/matches:
+    get:
+      operationId: getRelativeMatches
+      tags: [discovery]
+      summary: Get suggested relative matches for a person
+      parameters:
+        - name: personId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Suggested matches with confidence scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RelativeMatch"
+
+  /discovery/confirm:
+    post:
+      operationId: confirmRelativeMatch
+      tags: [discovery]
+      summary: Confirm or dismiss a relative match suggestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchConfirmation"
+      responses:
+        "200":
+          description: Confirmation processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResult"
+
+  # ===================== SEARCH =====================
+  /search/persons:
+    get:
+      operationId: searchPersons
+      tags: [search]
+      summary: Full-text search for persons
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: surname
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: village
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: clan
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: state
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: country
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: limit
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PersonSearchResult"
+
+  # ===================== DASHBOARD =====================
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [search]
+      summary: Get dashboard overview for the authenticated user
+      responses:
+        "200":
+          description: Dashboard summary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [search]
+      summary: Get recent activity across the user's families
+      responses:
+        "200":
+          description: Recent activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +843,775 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ===================== PERSON =====================
+    Person:
+      type: object
+      required: [id, firstName, lastName, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: ["string", "null"]
+        familyId:
+          type: ["integer", "null"]
+        firstName:
+          type: string
+        middleName:
+          type: ["string", "null"]
+        lastName:
+          type: string
+        maidenName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        deathDate:
+          type: ["string", "null"]
+        birthPlace:
+          type: ["string", "null"]
+        village:
+          type: ["string", "null"]
+        kindred:
+          type: ["string", "null"]
+        clan:
+          type: ["string", "null"]
+        autonomousCommunity:
+          type: ["string", "null"]
+        lga:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        occupation:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        isAlive:
+          type: boolean
+        createdAt:
+          type: string
+
+    PersonInput:
+      type: object
+      required: [firstName, lastName]
+      properties:
+        familyId:
+          type: ["integer", "null"]
+        firstName:
+          type: string
+          minLength: 1
+        middleName:
+          type: ["string", "null"]
+        lastName:
+          type: string
+          minLength: 1
+        maidenName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        deathDate:
+          type: ["string", "null"]
+        birthPlace:
+          type: ["string", "null"]
+        village:
+          type: ["string", "null"]
+        kindred:
+          type: ["string", "null"]
+        clan:
+          type: ["string", "null"]
+        autonomousCommunity:
+          type: ["string", "null"]
+        lga:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        occupation:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        isAlive:
+          type: boolean
+
+    PersonUpdate:
+      type: object
+      properties:
+        firstName:
+          type: ["string", "null"]
+        middleName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        maidenName:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        deathDate:
+          type: ["string", "null"]
+        birthPlace:
+          type: ["string", "null"]
+        village:
+          type: ["string", "null"]
+        kindred:
+          type: ["string", "null"]
+        clan:
+          type: ["string", "null"]
+        autonomousCommunity:
+          type: ["string", "null"]
+        lga:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        occupation:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        isAlive:
+          type: ["boolean", "null"]
+
+    PersonWithRelation:
+      type: object
+      required: [id, firstName, lastName, relationshipType, generationDelta]
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        gender:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        deathDate:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        village:
+          type: ["string", "null"]
+        relationshipType:
+          type: string
+        generationDelta:
+          type: integer
+
+    RelativesGroup:
+      type: object
+      required: [parents, children, siblings, spouses, unclesAunts, nephewsNieces, cousins]
+      properties:
+        parents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        siblings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        spouses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        unclesAunts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        nephewsNieces:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+        cousins:
+          type: array
+          items:
+            $ref: "#/components/schemas/Person"
+
+    TreeNode:
+      type: object
+      required: [id, type, data, position]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        position:
+          $ref: "#/components/schemas/Position"
+        data:
+          $ref: "#/components/schemas/TreeNodeData"
+
+    TreeEdge:
+      type: object
+      required: [id, source, target, label]
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+        target:
+          type: string
+        label:
+          type: string
+
+    Position:
+      type: object
+      required: [x, y]
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+
+    TreeNodeData:
+      type: object
+      required: [personId, firstName, lastName]
+      properties:
+        personId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        birthDate:
+          type: ["string", "null"]
+        deathDate:
+          type: ["string", "null"]
+        isAlive:
+          type: boolean
+        gender:
+          type: ["string", "null"]
+
+    TreeData:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreeNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/TreeEdge"
+
+    PersonSearchResult:
+      type: object
+      required: [id, firstName, lastName, score]
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        village:
+          type: ["string", "null"]
+        clan:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
+        familyName:
+          type: ["string", "null"]
+        familyId:
+          type: ["integer", "null"]
+        score:
+          type: number
+
+    # ===================== FAMILY =====================
+    Family:
+      type: object
+      required: [id, name, createdByUserId, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        surname:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        originVillage:
+          type: ["string", "null"]
+        originKindred:
+          type: ["string", "null"]
+        originClan:
+          type: ["string", "null"]
+        originLga:
+          type: ["string", "null"]
+        originState:
+          type: ["string", "null"]
+        originCountry:
+          type: ["string", "null"]
+        coverPhotoUrl:
+          type: ["string", "null"]
+        memberCount:
+          type: integer
+        personCount:
+          type: integer
+        isPublic:
+          type: boolean
+        createdByUserId:
+          type: string
+        createdAt:
+          type: string
+
+    FamilyInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        surname:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        originVillage:
+          type: ["string", "null"]
+        originKindred:
+          type: ["string", "null"]
+        originClan:
+          type: ["string", "null"]
+        originLga:
+          type: ["string", "null"]
+        originState:
+          type: ["string", "null"]
+        originCountry:
+          type: ["string", "null"]
+        isPublic:
+          type: boolean
+
+    FamilyUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        surname:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        originVillage:
+          type: ["string", "null"]
+        originKindred:
+          type: ["string", "null"]
+        originClan:
+          type: ["string", "null"]
+        originLga:
+          type: ["string", "null"]
+        originState:
+          type: ["string", "null"]
+        originCountry:
+          type: ["string", "null"]
+        coverPhotoUrl:
+          type: ["string", "null"]
+        isPublic:
+          type: ["boolean", "null"]
+
+    FamilyMember:
+      type: object
+      required: [id, familyId, clerkUserId, role, joinedAt]
+      properties:
+        id:
+          type: integer
+        familyId:
+          type: integer
+        clerkUserId:
+          type: string
+        personId:
+          type: ["integer", "null"]
+        role:
+          type: string
+        joinedAt:
+          type: string
+
+    JoinFamilyInput:
+      type: object
+      required: [personId]
+      properties:
+        personId:
+          type: integer
+        role:
+          type: ["string", "null"]
+
+    FamilySearchResult:
+      type: object
+      required: [id, name, memberCount, personCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        surname:
+          type: ["string", "null"]
+        originVillage:
+          type: ["string", "null"]
+        originState:
+          type: ["string", "null"]
+        originCountry:
+          type: ["string", "null"]
+        coverPhotoUrl:
+          type: ["string", "null"]
+        memberCount:
+          type: integer
+        personCount:
+          type: integer
+        isPublic:
+          type: boolean
+
+    FamilyStats:
+      type: object
+      required: [totalPersons, totalMembers, generationCount, oldestPerson, youngestPerson, countriesRepresented, statesRepresented]
+      properties:
+        totalPersons:
+          type: integer
+        totalMembers:
+          type: integer
+        generationCount:
+          type: integer
+        oldestPerson:
+          type: ["string", "null"]
+        youngestPerson:
+          type: ["string", "null"]
+        countriesRepresented:
+          type: integer
+        statesRepresented:
+          type: integer
+        recentEvents:
+          type: integer
+
+    # ===================== RELATIONSHIP =====================
+    Relationship:
+      type: object
+      required: [id, personId, relatedPersonId, relationshipType, createdAt]
+      properties:
+        id:
+          type: integer
+        personId:
+          type: integer
+        relatedPersonId:
+          type: integer
+        relationshipType:
+          type: string
+        marriageDate:
+          type: ["string", "null"]
+        divorceDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        person:
+          $ref: "#/components/schemas/Person"
+        relatedPerson:
+          $ref: "#/components/schemas/Person"
+
+    RelationshipInput:
+      type: object
+      required: [personId, relatedPersonId, relationshipType]
+      properties:
+        personId:
+          type: integer
+        relatedPersonId:
+          type: integer
+        relationshipType:
+          type: string
+        marriageDate:
+          type: ["string", "null"]
+        divorceDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ===================== LOCATION =====================
+    Location:
+      type: object
+      required: [id, name, type]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        parentId:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+
+    LocationInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        type:
+          type: string
+        parentId:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+
+    # ===================== EVENT =====================
+    Event:
+      type: object
+      required: [id, title, eventType, createdAt]
+      properties:
+        id:
+          type: integer
+        familyId:
+          type: ["integer", "null"]
+        personId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        eventType:
+          type: string
+        eventDate:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        mediaUrls:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    EventInput:
+      type: object
+      required: [title, eventType]
+      properties:
+        familyId:
+          type: ["integer", "null"]
+        personId:
+          type: ["integer", "null"]
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: ["string", "null"]
+        eventType:
+          type: string
+        eventDate:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+
+    EventUpdate:
+      type: object
+      properties:
+        title:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        eventType:
+          type: ["string", "null"]
+        eventDate:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+
+    # ===================== MEDIA =====================
+    MediaItem:
+      type: object
+      required: [id, mediaType, url, createdAt]
+      properties:
+        id:
+          type: integer
+        familyId:
+          type: ["integer", "null"]
+        personId:
+          type: ["integer", "null"]
+        eventId:
+          type: ["integer", "null"]
+        mediaType:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        title:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        takenDate:
+          type: ["string", "null"]
+        uploadedByUserId:
+          type: string
+        fileSize:
+          type: ["integer", "null"]
+        mimeType:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MediaInput:
+      type: object
+      required: [mediaType, url, uploadedByUserId]
+      properties:
+        familyId:
+          type: ["integer", "null"]
+        personId:
+          type: ["integer", "null"]
+        eventId:
+          type: ["integer", "null"]
+        mediaType:
+          type: string
+        url:
+          type: string
+        thumbnailUrl:
+          type: ["string", "null"]
+        title:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        takenDate:
+          type: ["string", "null"]
+        uploadedByUserId:
+          type: string
+        fileSize:
+          type: ["integer", "null"]
+        mimeType:
+          type: ["string", "null"]
+
+    UploadUrlRequest:
+      type: object
+      required: [fileName, mediaType, mimeType]
+      properties:
+        fileName:
+          type: string
+        mediaType:
+          type: string
+        mimeType:
+          type: string
+        fileSize:
+          type: ["integer", "null"]
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadUrl, fileKey, publicUrl]
+      properties:
+        uploadUrl:
+          type: string
+        fileKey:
+          type: string
+        publicUrl:
+          type: string
+
+    # ===================== DISCOVERY =====================
+    RelativeMatch:
+      type: object
+      required: [id, candidatePerson, targetPerson, confidenceScore, matchReasons]
+      properties:
+        id:
+          type: string
+        candidatePerson:
+          $ref: "#/components/schemas/Person"
+        targetPerson:
+          $ref: "#/components/schemas/Person"
+        confidenceScore:
+          type: number
+        matchReasons:
+          type: array
+          items:
+            type: string
+        suggestedRelationshipType:
+          type: ["string", "null"]
+        sharedAttributes:
+          type: array
+          items:
+            type: string
+
+    MatchConfirmation:
+      type: object
+      required: [matchId, action, personId, relatedPersonId]
+      properties:
+        matchId:
+          type: string
+        action:
+          type: string
+        personId:
+          type: integer
+        relatedPersonId:
+          type: integer
+        relationshipType:
+          type: ["string", "null"]
+
+    MatchResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        relationshipId:
+          type: ["integer", "null"]
+
+    # ===================== DASHBOARD =====================
+    DashboardSummary:
+      type: object
+      required: [totalFamilies, totalPersons, totalMedia, totalEvents, pendingMatches, recentActivity]
+      properties:
+        totalFamilies:
+          type: integer
+        totalPersons:
+          type: integer
+        totalMedia:
+          type: integer
+        totalEvents:
+          type: integer
+        pendingMatches:
+          type: integer
+        recentActivity:
+          type: integer
+        families:
+          type: array
+          items:
+            $ref: "#/components/schemas/Family"
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        personName:
+          type: ["string", "null"]
+        familyName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true

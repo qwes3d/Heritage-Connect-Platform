@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "HeritageConnect"
+version = "1.0.0"
+id = "artifacts/heritage-connect"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19634
+
+[services.development]
+run = "pnpm --filter @workspace/heritage-connect run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/heritage-connect", "run", "build" ]
+publicDir = "artifacts/heritage-connect/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19634"
+BASE_PATH = "/"
