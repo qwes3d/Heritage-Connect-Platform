@@ -3,6 +3,8 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { CLERK_PROXY_PATH, clerkProxyMiddleware } from "./middlewares/clerkProxyMiddleware";
+import { clerkMiddleware } from "@clerk/express";
 
 const app: Express = express();
 
@@ -25,7 +27,18 @@ app.use(
     },
   }),
 );
+
 app.use(cors());
+
+app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+
+app.use(
+  clerkMiddleware({
+    secretKey: process.env.CLERK_SECRET_KEY,
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+  }),
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

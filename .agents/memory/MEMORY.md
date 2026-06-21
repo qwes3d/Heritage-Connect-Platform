@@ -1,0 +1,1 @@
+- [HeritageConnect stack decisions](heritageconnect-stack.md) — full-stack ancestry platform; key quirks around Orval codegen, Clerk versions, and query params.
