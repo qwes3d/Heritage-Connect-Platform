@@ -19,6 +19,7 @@ import FamilyTree from "@/pages/family-tree";
 import PersonProfile from "@/pages/person-profile";
 import Search from "@/pages/search";
 import Discovery from "@/pages/discovery";
+import GedcomPage from "@/pages/gedcom";
 
 import { AppLayout } from "@/components/layout";
 
@@ -187,6 +188,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/persons/:id"><ProtectedRoute component={PersonProfile} /></Route>
             <Route path="/search"><ProtectedRoute component={Search} /></Route>
             <Route path="/discovery"><ProtectedRoute component={Discovery} /></Route>
+            <Route path="/gedcom"><ProtectedRoute component={GedcomPage} /></Route>
 
             <Route component={NotFound} />
           </Switch>

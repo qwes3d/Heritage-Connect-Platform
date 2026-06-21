@@ -45,3 +45,8 @@ After adding new schema files, must run `pnpm run typecheck:libs` to rebuild dec
 
 ## Frontend queryClient
 Design subagent imports from `@/lib/queryClient` but doesn't create it. Always create `artifacts/heritage-connect/src/lib/queryClient.ts` with a `QueryClient` instance export.
+
+## parse-gedcom v2 API Shape
+The library returns a unist tree. Each node has: `type` (tag string), `data` (object with `formal_name` and optionally `xref_id`), `value` (text content), `children` (GedNode[]). NOT `.tag`, `.pointer`, `.data` as a string, or `.tree`. Use `node.children.find(n => n.type === "TAG")` to traverse. INDI pointer is at `record.data.xref_id`; FAM pointer is also `record.data.xref_id`.
+
+**Why:** The v1 parse-gedcom API used flat arrays with `.tag`/`.pointer`/`.data` string properties. v2 uses unist tree format which is completely different.

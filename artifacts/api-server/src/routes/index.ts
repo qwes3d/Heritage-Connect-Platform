@@ -9,6 +9,7 @@ import mediaRouter from "./media";
 import searchRouter from "./search";
 import discoveryRouter from "./discovery";
 import dashboardRouter from "./dashboard";
+import gedcomRouter from "./gedcom";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use("/media", mediaRouter);
 router.use("/search", searchRouter);
 router.use("/discovery", discoveryRouter);
 router.use("/dashboard", dashboardRouter);
+router.use("/gedcom", gedcomRouter);
 
 export default router;

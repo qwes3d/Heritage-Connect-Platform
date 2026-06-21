@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Trees, Search, Users, Activity, LogOut, Compass, Menu } from "lucide-react";
+import { Trees, Search, Activity, LogOut, Compass, FileInput } from "lucide-react";
 import { useUser, useClerk } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +28,7 @@ function AppSidebar() {
     { name: "Families", href: "/families", icon: Trees },
     { name: "Search", href: "/search", icon: Search },
     { name: "Discovery", href: "/discovery", icon: Compass },
+    { name: "Import / Export", href: "/gedcom", icon: FileInput },
   ];
 
   return (
