@@ -1,6 +1,6 @@
 import { useGetDashboardSummary, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Trees, Image as ImageIcon, Calendar as CalendarIcon, UserPlus, Clock } from "lucide-react";
+import { Users, Trees, Image as ImageIcon, UserPlus, Clock, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,106 +14,91 @@ export default function Dashboard() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="p-8 space-y-8 max-w-7xl mx-auto">
-          <div className="space-y-2">
-            <Skeleton className="h-10 w-64" />
-            <Skeleton className="h-5 w-96" />
+        <div className="p-6 space-y-6 max-w-4xl mx-auto">
+          <Skeleton className="h-8 w-48" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32" />)}
-          </div>
-          <div className="grid gap-8 md:grid-cols-2">
-            <Skeleton className="h-96" />
-            <Skeleton className="h-96" />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Skeleton className="h-72 rounded-xl" />
+            <Skeleton className="h-72 rounded-xl" />
           </div>
         </div>
       </AppLayout>
     );
   }
 
+  const stats = [
+    { label: "Total Families", value: summary?.totalFamilies ?? 0, icon: Trees, color: "bg-blue-100 text-blue-600" },
+    { label: "People Documented", value: summary?.totalPersons ?? 0, icon: Users, color: "bg-green-100 text-green-600" },
+    { label: "Media Items", value: summary?.totalMedia ?? 0, icon: ImageIcon, color: "bg-purple-100 text-purple-600" },
+    { label: "Pending Matches", value: summary?.pendingMatches ?? 0, icon: UserPlus, color: "bg-orange-100 text-orange-600" },
+  ];
+
   return (
     <AppLayout>
-      <div className="p-8 space-y-8 max-w-7xl mx-auto animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-serif font-bold text-foreground">Welcome Back</h1>
-            <p className="text-muted-foreground mt-1">Here is the latest from your family trees.</p>
-          </div>
-          <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
-            <Link href="/families">Browse All Families</Link>
+      <div className="p-6 space-y-6 max-w-4xl mx-auto">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-foreground">Welcome Back</h1>
+          <Button asChild size="sm" className="rounded-lg font-semibold">
+            <Link href="/families">Browse Families</Link>
           </Button>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Families</CardTitle>
-              <Trees className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">{summary?.totalFamilies || 0}</div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">People Documented</CardTitle>
-              <Users className="h-4 w-4 text-secondary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">{summary?.totalPersons || 0}</div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Media Items</CardTitle>
-              <ImageIcon className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">{summary?.totalMedia || 0}</div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card border-card-border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Pending Matches</CardTitle>
-              <UserPlus className="h-4 w-4 text-destructive" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">{summary?.pendingMatches || 0}</div>
-              {!!summary?.pendingMatches && (
-                <p className="text-xs text-destructive mt-1">Review needed</p>
-              )}
-            </CardContent>
-          </Card>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map(({ label, value, icon: Icon, color }) => (
+            <Card key={label} className="rounded-xl border border-card-border shadow-sm hover:shadow-md transition-shadow">
+              <CardContent className="pt-5 pb-4 px-5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-muted-foreground">{label}</span>
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center ${color}`}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                </div>
+                <p className="text-3xl font-bold text-foreground">{value}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          <Card className="bg-card border-card-border shadow-sm col-span-1">
-            <CardHeader>
-              <CardTitle className="font-serif text-xl">Your Families</CardTitle>
-              <CardDescription>Families you are a member of</CardDescription>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="rounded-xl border border-card-border shadow-sm">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold text-foreground">Your Families</CardTitle>
+                <Link href="/families">
+                  <button className="text-primary text-sm font-semibold hover:underline">See all</button>
+                </Link>
+              </div>
+              <CardDescription className="text-xs">Families you are a member of</CardDescription>
             </CardHeader>
             <CardContent>
               {summary?.families && summary.families.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-2">
                   {summary.families.map((family) => (
                     <Link key={family.id} href={`/families/${family.id}`}>
-                      <div className="flex items-center p-3 rounded-lg hover:bg-muted/50 transition-colors border border-transparent hover:border-border cursor-pointer group">
-                        <div className="h-12 w-12 rounded-md bg-secondary/10 flex items-center justify-center text-secondary mr-4 group-hover:scale-105 transition-transform">
-                          <Trees className="h-6 w-6" />
+                      <div className="flex items-center p-3 rounded-xl hover:bg-muted transition-colors cursor-pointer group">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mr-3 flex-shrink-0">
+                          <Trees className="h-5 w-5" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-base font-medium text-foreground truncate">{family.name}</h3>
-                          <p className="text-sm text-muted-foreground truncate">{family.originVillage || family.originState || "Origin unknown"}</p>
+                          <p className="text-sm font-semibold text-foreground truncate">{family.name}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {family.originVillage || family.originState || "Origin unknown"}
+                          </p>
                         </div>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                       </div>
                     </Link>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <Trees className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-                  <p className="text-muted-foreground mb-4">You have not joined any families yet.</p>
-                  <Button asChild variant="outline">
+                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                    <Trees className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-4">You haven't joined any families yet.</p>
+                  <Button asChild size="sm" className="rounded-lg font-semibold">
                     <Link href="/families">Find a Family</Link>
                   </Button>
                 </div>
@@ -121,16 +106,20 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-card-border shadow-sm col-span-1">
-            <CardHeader>
-              <CardTitle className="font-serif text-xl flex items-center gap-2">
-                <Clock className="h-5 w-5 text-primary" /> Recent Activity
+          <Card className="rounded-xl border border-card-border shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+                <Clock className="h-4 w-4 text-muted-foreground" />
+                Recent Activity
               </CardTitle>
-              <CardDescription>Latest updates across your network</CardDescription>
+              <CardDescription className="text-xs">Latest updates across your network</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="text-center py-8">
-                <p className="text-muted-foreground">Activity feed coming soon.</p>
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
+                  <Clock className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <p className="text-sm text-muted-foreground">Activity feed coming soon.</p>
               </div>
             </CardContent>
           </Card>

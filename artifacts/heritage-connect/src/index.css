@@ -93,7 +93,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE */
+/* Facebook-style palette */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
@@ -101,67 +101,66 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  /* HeritageConnect Palette */
-  --background: 40 28% 96%; /* #F9F6F0 Aged parchment */
-  --foreground: 24 20% 15%; /* #2D241E Deep warm brown */
-  --border: 35 24% 80%; /* #DBCDBB */
-  
-  --card: 40 33% 98%; /* #FDFBF8 */
-  --card-foreground: 24 20% 15%;
-  --card-border: 35 24% 80%;
+  --background: 220 14% 94%;      /* #f0f2f5 */
+  --foreground: 0 0% 2%;          /* #050505 */
+  --border: 220 8% 82%;           /* #ccd0d5 */
 
-  --sidebar: 40 33% 98%;
-  --sidebar-foreground: 24 20% 15%;
-  --sidebar-border: 35 24% 80%;
-  --sidebar-primary: 16 47% 37%;
+  --card: 0 0% 100%;              /* #ffffff */
+  --card-foreground: 0 0% 2%;
+  --card-border: 220 8% 88%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 0 0% 2%;
+  --sidebar-border: 220 8% 88%;
+  --sidebar-primary: 214 89% 52%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 35 24% 89%;
-  --sidebar-accent-foreground: 24 20% 15%;
-  --sidebar-ring: 16 47% 37%;
+  --sidebar-accent: 214 89% 96%;
+  --sidebar-accent-foreground: 214 89% 35%;
+  --sidebar-ring: 214 89% 52%;
 
-  --popover: 40 33% 98%;
-  --popover-foreground: 24 20% 15%;
-  --popover-border: 35 24% 80%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 2%;
+  --popover-border: 220 8% 88%;
 
-  --primary: 16 47% 37%; /* #8C4A32 Warm terracotta / rust */
+  --primary: 214 89% 52%;         /* #1877f2 Facebook blue */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 130 11% 33%; /* #4A5D4E Deep forest green */
+  --secondary: 214 15% 35%;
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 35 24% 89%; /* #EBE4DA */
-  --muted-foreground: 24 13% 37%; /* #6B5C52 */
+  --muted: 220 9% 91%;            /* #e4e6eb */
+  --muted-foreground: 220 3% 41%; /* #65676b */
 
-  --accent: 35 24% 89%;
-  --accent-foreground: 24 20% 15%;
+  --accent: 214 89% 96%;          /* light blue tint */
+  --accent-foreground: 214 89% 35%;
 
-  --destructive: 0 65% 45%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 35 24% 80%;
-  --ring: 16 47% 37%;
-  
-  --chart-1: 16 47% 37%;
-  --chart-2: 130 11% 33%;
-  --chart-3: 35 24% 45%;
-  --chart-4: 24 20% 15%;
-  --chart-5: 0 0% 50%;
+  --input: 220 8% 88%;
+  --ring: 214 89% 52%;
 
-  --app-font-sans: 'Playfair Display', serif;
-  --app-font-serif: 'Playfair Display', serif;
+  --chart-1: 214 89% 52%;
+  --chart-2: 214 15% 35%;
+  --chart-3: 220 3% 55%;
+  --chart-4: 0 0% 2%;
+  --chart-5: 0 0% 60%;
+
+  --app-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --app-font-serif: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --app-font-mono: Menlo, monospace;
-  
-  --radius: 0.25rem;
-  
-  --shadow-2xs: 0px 2px 0px 0px rgba(45, 36, 30, 0.05);
-  --shadow-xs: 0px 2px 0px 0px rgba(45, 36, 30, 0.05);
-  --shadow-sm: 0px 2px 0px 0px rgba(45, 36, 30, 0.02), 0px 1px 2px -1px rgba(45, 36, 30, 0.05);
-  --shadow: 0px 2px 0px 0px rgba(45, 36, 30, 0.02), 0px 1px 2px -1px rgba(45, 36, 30, 0.05);
-  --shadow-md: 0px 2px 0px 0px rgba(45, 36, 30, 0.02), 0px 2px 4px -1px rgba(45, 36, 30, 0.05);
-  --shadow-lg: 0px 2px 0px 0px rgba(45, 36, 30, 0.02), 0px 4px 6px -1px rgba(45, 36, 30, 0.05);
-  --shadow-xl: 0px 2px 0px 0px rgba(45, 36, 30, 0.02), 0px 8px 10px -1px rgba(45, 36, 30, 0.05);
-  --shadow-2xl: 0px 2px 0px 0px rgba(45, 36, 30, 0.05);
-  
+
+  --radius: 0.5rem;
+
+  --shadow-2xs: 0 1px 2px rgba(0,0,0,.10);
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.10);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.10);
+  --shadow: 0 1px 4px rgba(0,0,0,.12);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.12);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,.12);
+  --shadow-xl: 0 8px 24px rgba(0,0,0,.12);
+  --shadow-2xl: 0 12px 40px rgba(0,0,0,.14);
+
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -175,67 +174,65 @@
 }
 
 .dark {
-  /* HeritageConnect is a light-themed app due to the parchment aesthetic. 
-     Dark mode falls back to a deep earthy tone */
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 24 20% 10%; 
-  --foreground: 40 28% 96%;
-  --border: 24 20% 25%;
-  
-  --card: 24 20% 13%;
-  --card-foreground: 40 28% 96%;
-  --card-border: 24 20% 25%;
+  --background: 220 14% 11%;
+  --foreground: 220 14% 94%;
+  --border: 220 8% 22%;
 
-  --sidebar: 24 20% 13%;
-  --sidebar-foreground: 40 28% 96%;
-  --sidebar-border: 24 20% 25%;
-  --sidebar-primary: 16 47% 45%;
+  --card: 220 14% 15%;
+  --card-foreground: 220 14% 94%;
+  --card-border: 220 8% 22%;
+
+  --sidebar: 220 14% 15%;
+  --sidebar-foreground: 220 14% 94%;
+  --sidebar-border: 220 8% 22%;
+  --sidebar-primary: 214 89% 60%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 24 20% 20%;
-  --sidebar-accent-foreground: 40 28% 96%;
-  --sidebar-ring: 16 47% 45%;
+  --sidebar-accent: 214 30% 22%;
+  --sidebar-accent-foreground: 214 89% 70%;
+  --sidebar-ring: 214 89% 60%;
 
-  --popover: 24 20% 13%;
-  --popover-foreground: 40 28% 96%;
-  --popover-border: 24 20% 25%;
+  --popover: 220 14% 15%;
+  --popover-foreground: 220 14% 94%;
+  --popover-border: 220 8% 22%;
 
-  --primary: 16 47% 45%;
+  --primary: 214 89% 60%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 130 11% 40%;
+  --secondary: 214 15% 50%;
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 24 20% 20%;
-  --muted-foreground: 35 24% 75%;
+  --muted: 220 14% 20%;
+  --muted-foreground: 220 8% 65%;
 
-  --accent: 24 20% 20%;
-  --accent-foreground: 40 28% 96%;
+  --accent: 214 30% 22%;
+  --accent-foreground: 214 89% 70%;
 
-  --destructive: 0 65% 55%;
+  --destructive: 0 72% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 24 20% 25%;
-  --ring: 16 47% 45%;
-  
-  --chart-1: 16 47% 45%;
-  --chart-2: 130 11% 40%;
-  --chart-3: 35 24% 65%;
-  --chart-4: 40 28% 96%;
+  --input: 220 8% 22%;
+  --ring: 214 89% 60%;
+
+  --chart-1: 214 89% 60%;
+  --chart-2: 214 15% 50%;
+  --chart-3: 220 8% 65%;
+  --chart-4: 220 14% 94%;
   --chart-5: 0 0% 70%;
 
-  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.5);
-  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.5);
+  --shadow-2xs: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow: 0 1px 4px rgba(0,0,0,0.5);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.5);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.5);
+  --shadow-xl: 0 8px 24px rgba(0,0,0,0.5);
+  --shadow-2xl: 0 12px 40px rgba(0,0,0,0.5);
 }
 
 @layer base {
