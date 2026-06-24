@@ -10,6 +10,7 @@ import searchRouter from "./search";
 import discoveryRouter from "./discovery";
 import dashboardRouter from "./dashboard";
 import gedcomRouter from "./gedcom";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use("/search", searchRouter);
 router.use("/discovery", discoveryRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/gedcom", gedcomRouter);
+router.use("/notifications", notificationsRouter);
 
 export default router;

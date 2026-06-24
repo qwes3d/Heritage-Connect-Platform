@@ -1615,3 +1615,37 @@ components:
         metadata:
           type: object
           additionalProperties: true
+
+    Notification:
+      type: object
+      required: [id, clerkUserId, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        entityId:
+          type: ["integer", "null"]
+        entityType:
+          type: ["string", "null"]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    NotificationsResponse:
+      type: object
+      required: [notifications, unreadCount]
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        unreadCount:
+          type: integer
