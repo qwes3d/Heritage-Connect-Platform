@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "UQephfuC35KMuHv6uI-zi"
+uri = "file://artifacts/mockup-sandbox/public/images/amara-avatar.jpg"
+type = "image"
+title = "portrait of a happy professional West African woman, natural lighting, warm smile"
